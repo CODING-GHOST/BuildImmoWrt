@@ -64,6 +64,13 @@ env:
 jobs:
   build_immortalwrt:
     runs-on: ubuntu-22.04
+    env:
+      ROUTER_APK_SDK_IMAGE: immortalwrt/sdk:x86-64-openwrt-25.12.2@sha256:832638cc9b894f155c62abbca029e85b1ae1027575b4e308864897a935c17e87
+      ROUTER_APK_CACHE_PATHS: |
+        shell/apk/x86_64/25.12.2/unishare
+        shell/apk/x86_64/25.12.2/turboacc
+        shell/apk/x86_64/25.12.2/kucat-config
+        shell/apk/x86_64/25.12.2/advanced-uninstall
 
     steps:
       - name: Checkout code
@@ -80,8 +87,16 @@ jobs:
               exit 1
             fi
           fi
-      - name: 编译 Unishare、Turbo ACC、KuCat 设置和高级卸载 APK
+      - name: 恢复 25.12.2 SDK 编译的 APK
+        id: router-apk-cache
         if: inputs.luci_version == '25.12.2'
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ env.ROUTER_APK_CACHE_PATHS }}
+          key: router-apks-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.ROUTER_APK_SDK_IMAGE }}-${{ hashFiles('shell/build-router-apks.sh', 'shell/kucat-default.config', 'shell/luci-app-advanced-uninstall/**') }}
+
+      - name: 编译 Unishare、Turbo ACC、KuCat 设置和高级卸载 APK
+        if: inputs.luci_version == '25.12.2' && steps.router-apk-cache.outputs.cache-hit != 'true'
         run: |
           output="shell/apk/x86_64/25.12.2"
           mkdir -p "$output"
@@ -89,12 +104,19 @@ jobs:
             --mount "type=bind,source=$GITHUB_WORKSPACE/shell/build-router-apks.sh,target=/tmp/build-router-apks.sh,readonly" \
             --mount "type=bind,source=$GITHUB_WORKSPACE/shell/kucat-default.config,target=/tmp/kucat-default.config,readonly" \
             --mount "type=bind,source=$GITHUB_WORKSPACE/shell/luci-app-advanced-uninstall,target=/tmp/luci-app-advanced-uninstall,readonly" \
-            immortalwrt/sdk:x86-64-openwrt-25.12.2@sha256:832638cc9b894f155c62abbca029e85b1ae1027575b4e308864897a935c17e87 \
+            "$ROUTER_APK_SDK_IMAGE" \
             /bin/bash /tmp/build-router-apks.sh /tmp/router-apks)
           trap 'docker rm -f "$container" >/dev/null' EXIT
           docker start --attach "$container"
           test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" = 0
           docker cp "$container:/tmp/router-apks/." "$output"
+
+      - name: 保存 25.12.2 SDK 编译的 APK
+        if: inputs.luci_version == '25.12.2' && steps.router-apk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.ROUTER_APK_CACHE_PATHS }}
+          key: ${{ steps.router-apk-cache.outputs.cache-primary-key }}
 
       - name: ✅ 正在构建ImmortalWrt固件25.12.x
         run: |
