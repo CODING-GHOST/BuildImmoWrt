@@ -13,6 +13,8 @@
 2. 检查 ImageBuilder 生成的 manifest，优先核对网卡和存储驱动、代理、文件共享、监控，以及下方用户标记和安装后新增的包。
 3. 仍需处理的差异见 [TODO.md](TODO.md)。`/rom` 中已不再安装的软件包没有作为迁移项重新加入。
 
+安装后的默认 LuCI 用户名为 `root`，密码留空。多网口设备的 LAN 地址为 `10.10.10.10/24`，单网口设备从上游 DHCP 获取地址。
+
 核对来源为 [ImmortalWrt 25.12.2 官方固件与 manifest](https://downloads.immortalwrt.org/releases/25.12.2/targets/x86/64/)、[x86_64 官方包索引](https://downloads.immortalwrt.org/releases/25.12.2/packages/x86_64/)、[第三方 APK e287f88](https://github.com/wukongdaily/apk/tree/e287f885d30c76dac82d18ef7565147e6140a541/run/x86) 和 [iStore APK 源](https://repo.istoreos.com/repo-apk/)。
 
 ## 已安装包全量清单

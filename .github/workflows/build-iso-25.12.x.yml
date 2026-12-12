@@ -58,6 +58,9 @@ on:
 permissions:
   contents: write
 
+env:
+  ISO_LAN_IP: "10.10.10.10"
+
 jobs:
   build_immortalwrt:
     runs-on: ubuntu-22.04
@@ -109,6 +112,8 @@ jobs:
               ;;
           esac
           echo "ROOTFS_SIZE=$ROOTFS_SIZE" >> $GITHUB_ENV
+          mkdir -p custom
+          printf '%s\n' "$ISO_LAN_IP" > custom/custom_router_ip.txt
           include_docker="${{ github.event.inputs.include_docker }}"
           luci_version="${{ github.event.inputs.luci_version }}"
           echo "Building for rootfs_size: $profile"
@@ -166,6 +171,7 @@ jobs:
           firmware_file=$(ls *squashfs-combined-efi.img.gz)
           cd img-installer
           bash autobuild/autobuild.sh "../$firmware_file"
+          sed -i "s/192\.168\.100\.1/$ISO_LAN_IP/g" autobuild/info.md
 
       - name: 🚀 上传 ISO 到 Release
         uses: softprops/action-gh-release@v3
