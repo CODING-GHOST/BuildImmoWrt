@@ -7,13 +7,17 @@
 - 高级设置、网络设置向导、Watchdog 和酷猫主题共 8 个上游 APK 收录于 [25.12.2 APK 目录](../shell/apk/x86_64/25.12.2/sirpdboy/)。高级设置使用 [v1.8.7](https://github.com/sirpdboy/luci-app-advancedplus/releases/tag/v1.8.7) 的独立 APK，另外三组使用作者发布的 x86_64 APK 归档，分别是 [网络设置向导 v2.1.5](https://github.com/sirpdboy/luci-app-netwizard/releases/tag/v2.1.5)、[Watchdog v1.0.8](https://github.com/sirpdboy/luci-app-watchdog/releases/tag/v1.0.8) 和 [酷猫主题 v3.3.2](https://github.com/sirpdboy/luci-theme-kucat/releases/tag/v3.3.2)。
 - 此表的包版本是路由器当前版本。目标构建以 25.12.2 的 APK、内核 ABI 和依赖关系为准。“目标依赖解析”需要与实际镜像 manifest 核对。仅采集包名和版本，路由器的口令、订阅、配置和账号数据未写入仓库。
 
+- KuCat 设置工具和简体中文包由 25.12.2 SDK 从 [sirpdboy v2.2.1 源码](https://github.com/sirpdboy/luci-app-kucat-config/tree/e51de5e4f9c98c234777c26948ff454a2ae3dc99) 编译。安装后在「系统 → KuCat 设置」调整配色、壁纸和菜单。
+
+- 高级卸载适配版通过同一 SDK 编译，在「系统 → 高级卸载」查看、筛选并批量卸载 APK。[源码与验收事项](TODO.md)
+
 ## 构建前核对
 
 1. 在 `dev` 的 **Build 25.12.x ISO x86-64** 发起新运行，选择 25.12.2。
 2. 检查 ImageBuilder 生成的 manifest，优先核对网卡和存储驱动、代理、文件共享、监控，以及下方用户标记和安装后新增的包。
 3. 仍需处理的差异见 [TODO.md](TODO.md)。`/rom` 中已不再安装的软件包没有作为迁移项重新加入。
 
-安装后的默认 LuCI 用户名为 `root`，密码留空。多网口设备的 LAN 地址为 `10.10.10.10/24`，单网口设备从上游 DHCP 获取地址。
+安装后的默认主机名为 `CCC-IMWrt`。默认 LuCI 用户名为 `root`，密码留空。25.12.2 默认启用 KuCat，沿用旧路由器的深色配色、字号和壁纸。多网口设备的 LAN 地址为 `10.10.10.10/24`，单网口设备从上游 DHCP 获取地址。
 
 核对来源为 [ImmortalWrt 25.12.2 官方固件与 manifest](https://downloads.immortalwrt.org/releases/25.12.2/targets/x86/64/)、[x86_64 官方包索引](https://downloads.immortalwrt.org/releases/25.12.2/packages/x86_64/)、[第三方 APK e287f88](https://github.com/wukongdaily/apk/tree/e287f885d30c76dac82d18ef7565147e6140a541/run/x86) 和 [iStore APK 源](https://repo.istoreos.com/repo-apk/)。
 

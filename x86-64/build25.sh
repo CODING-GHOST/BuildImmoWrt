@@ -60,6 +60,18 @@ if [[ "${ROUTER_MIGRATION_VERSION:-}" == "25.12.2" ]]; then
         exit 1
     fi
     cp -- "${turboacc_apks[0]}" packages/ || exit 1
+    for package in luci-app-kucat-config luci-i18n-kucat-config-zh-cn luci-app-advanced-uninstall; do
+        case "$package" in
+            luci-app-advanced-uninstall) directory=advanced-uninstall ;;
+            *) directory=kucat-config ;;
+        esac
+        sdk_apks=(shell/apk/x86_64/25.12.2/"$directory/$package"-[0-9]*.apk)
+        if [[ ${#sdk_apks[@]} -ne 1 || ! -s "${sdk_apks[0]}" ]]; then
+            echo "Error: expected exactly one non-empty $package APK from the SDK build" >&2
+            exit 1
+        fi
+        cp -- "${sdk_apks[0]}" packages/ || exit 1
+    done
     disabled_services="turboacc"
     while read -r sha256 path; do
         apk_file="packages/${path##*/}"

@@ -2,13 +2,13 @@
 
 ## 功能包缺口
 
-Turbo ACC 和 Unishare 已接入 25.12.2 ISO 的 Actions 编译步骤，等首次构建验收。高级卸载仍待补。
+Turbo ACC、Unishare、KuCat 设置工具和高级卸载适配版已接入 25.12.2 ISO 的 Actions 编译步骤，等首次构建验收。
 
-- [ ] `luci-app-uninstall`
+- 旧路由器使用 `luci-app-uninstall` 1.2.0。[wukongdaily/store 的固定版本](https://github.com/wukongdaily/store/blob/7d68c85c1236d9482b867737eaff425d224b2e79/run/x86/luci-app-uninstall-v1.2.0.run) 中可找到同版 IPK。包元数据依赖 `opkg`，Lua 后端也只调用 `opkg`。GitHub 上尚未找到这一版的公开源码工程及适配 25.12.2 的 APK。
 
 - [x] Turbo ACC 用 25.12.2 SDK 从 [上游提交 530092c 的 LuCI 包](https://github.com/chenmozhijin/turboacc/blob/530092c532839efb96e9f328d34dbf3adff4b557/luci-app-turboacc/Makefile) 编译。保留 Flow Offload、FullCone 和 BBR，禁用 Shortcut-FE，使用目标固件已有的防火墙及内核模块。镜像默认禁用该服务，加速开关也设为关闭。
 - [ ] 首次构建核对 manifest 里的 Turbo ACC，试装后确认 LuCI 页面和关闭状态；手动启用时分别验证透明代理和流量统计。若需要 Shortcut-FE，按目标内核另做源码适配。
-- [ ] [Linsen-Gao 高级卸载 v2.2.0](https://github.com/Linsen-Gao/luci-app-advanced-uninstall/releases/tag/v2.2.0) 的发布文件是普通 gzip tar，未包含 APK 包元数据。发布文件内的 Lua 后端还有直接拼接请求参数执行系统命令的路径。须先修复输入校验与命令调用，再用目标 SDK 重新打包和验证。当前镜像仍有内置 LuCI 软件包管理器。
+- [ ] [Linsen-Gao 高级卸载](https://github.com/Linsen-Gao/luci-app-advanced-uninstall/tree/bb04df40b1fefbeb6ef467de83c1d05c2c1e7e59) 的 25.12.2 适配版已接入。用产物 manifest 和 VM 验证「系统 → 高级卸载」的筛选与批量卸载。适配版使用 LuCI 软件包管理器的权限和后端。
 - [ ] 核对缺失工具的旧配置或脚本，再决定补编或换用目标系统提供的功能。
 
 ### Unishare 编译与集成
@@ -25,7 +25,7 @@ Turbo ACC 和 Unishare 已接入 25.12.2 ISO 的 Actions 编译步骤，等首�
 
 ## 兼容变更
 
-- [ ] 高级设置、网络设置向导、Watchdog 和酷猫主题的 APK 已入清单，首次启动核对新版向导、Watchdog 探测条件和主题设置。
+- [ ] 高级设置、网络设置向导、Watchdog 和酷猫主题的 APK 已入清单，首次启动核对新版向导、Watchdog 探测条件和「系统 → KuCat 设置」页面。
 - [ ] `acme` → acme-acmesh + acme-common，保留 acme-acmesh-dnsapi 和 LuCI。
 - [ ] 旧版 `luci-app-tailscale` 及其中文包暂缺同名 APK。镜像保留旧机已有的 `tailscale` 命令行，未选社区版 LuCI 替代包。
 - [ ] `speedtest-cli` 暂缺同名 APK，未选 `speedtest-go` 替代。
